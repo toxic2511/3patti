@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Teen Patti - Offshore MVP Prototype</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --muted:#9aa6b2; --accent:#ff6b6b;
+      --glass: rgba(255,255,255,0.03);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#07101a 0%, #07131a 100%);color:#e6eef6}
+    .wrap{max-width:1100px;margin:28px auto;padding:20px}
+    header.nav{display:flex;justify-content:space-between;align-items:center}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:52px;height:52px;border-radius:10px;background:linear-gradient(135deg,#1f8bff,#8b6bff);display:flex;align-items:center;justify-content:center;font-weight:700}
+    h1{font-size:20px;margin:0}
+    .controls{display:flex;gap:10px;align-items:center}
+    .btn{background:linear-gradient(90deg,#1f8bff,#6b9bff);border:none;padding:8px 12px;border-radius:8px;color:white;cursor:pointer}
+    .ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 12px;border-radius:8px;color:var(--muted)}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.015));padding:16px;border-radius:12px;margin-top:18px;box-shadow:0 6px 20px rgba(2,6,23,0.6)}
+    .row{display:flex;gap:16px}
+    .left{flex:1}
+    .right{width:320px}
+    .lobby{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+    .table{background:var(--glass);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03)}
+    .meta{color:var(--muted);font-size:13px;margin-top:8px}
+    .balance{font-weight:700}
+    footer{color:var(--muted);font-size:12px;margin-top:18px}
+
+    /* Table UI */
+    .table-ui{display:flex;flex-direction:column;gap:12px;align-items:center}
+    .seat-row{display:flex;gap:10px}
+    .seat{width:90px;height:64px;background:rgba(0,0,0,0.25);border-radius:10px;padding:8px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+    .seat.small{width:72px;height:56px;font-size:13px}
+    .pot{background:rgba(255,255,255,0.03);padding:10px;border-radius:8px;font-weight:700}
+    .actions{display:flex;gap:8px}
+    .note{color:#ffd6d6;background:rgba(255, 255, 255, 0.03);padding:8px;border-radius:8px;margin-top:10px;color:#ffdede}
+
+    input[type="file"]{color:var(--muted)}
+    .muted{color:var(--muted);font-size:13px}
+
+    /* modal */
+    .modal-bg{position:fixed;inset:0;background:rgba(2,6,23,0.6);display:none;align-items:center;justify-content:center;padding:20px}
+    .modal{background:#071827;padding:18px;border-radius:12px;max-width:720px;width:100%}
+    .flex{display:flex;gap:8px;align-items:center}
+    .small{font-size:13px;color:var(--muted)}
+    @media (max-width:720px){ .row{flex-direction:column} .right{width:100%} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="nav">
+      <div class="brand">
+        <div class="logo">TP</div>
+        <div>
+          <h1>Teen Patti — Offshore MVP (Prototype)</h1>
+          <div class="small muted">Jurisdiction: Curaçao (prototype). Do NOT accept player funds until licensed.</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="muted">Balance: <span id="balanceDisplay" class="balance">₹0.00</span></div>
+        <button class="btn" id="depositBtn">Deposit (sim)</button>
+        <button class="ghost" id="signinBtn">Sign In / KYC</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="row">
+        <div class="left">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <h3 style="margin:0">Lobby</h3>
+              <div class="muted">Join a table to play a simulated Teen Patti hand.</div>
+            </div>
+            <div class="muted small">Prototype: client-side simulated dealing only</div>
+          </div>
+
+          <div class="lobby" id="lobby"></div>
+        </div>
+
+        <aside class="right">
+          <div class="card" style="padding:12px;margin-top:0">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div><strong>Account</strong></div>
+              <div class="muted small" id="kycStatus">KYC: Not submitted</div>
+            </div>
+            <div style="margin-top:10px">
+              <button class="btn" style="width:100%" id="openWallet">Wallet</button>
+            </div>
+            <div style="margin-top:12px" class="muted small">Responsible gaming tools will be added in production.</div>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <strong>About this prototype</strong>
+            <div class="muted small" style="margin-top:8px">
+              This is a **front-end prototype** only. Real-money integrations (payments, KYC, server-side game engine, RNG audit) are not connected. Do NOT accept deposits until your license, payment provider and RNG audits are completed.
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <footer>
+      <div class="muted">MVP plan suggests Curaçao eGaming license + KYC + RNG audit + iGaming payment partners. Prototype provided for UI & flow testing only.</div>
+    </footer>
+  </div>
+
+  <!-- Table modal -->
+  <div id="modal" class="modal-bg">
+    <div class="modal" id="modalContent">
+      <!-- dynamic -->
+    </div>
+  </div>
+
+  <script>
+    /* ---------- prototype data + UI ---------- */
+    const tables = [
+      {id:1,name:"Quick Play",minBuy:50,maxBuy:500,seats:6,players:3},
+      {id:2,name:"Evening Chill",minBuy:200,maxBuy:2000,seats:6,players:2},
+      {id:3,name:"High Rollers",minBuy:5000,maxBuy:50000,seats:6,players:1}
+    ];
+
+    const lobbyEl = document.getElementById('lobby');
+    const balanceDisplay = document.getElementById('balanceDisplay');
+    let balance = 0;
+    let kycSubmitted = false;
+
+    function renderLobby(){
+      lobbyEl.innerHTML = '';
+      tables.forEach(t=>{
+        const el = document.createElement('div');
+        el.className = 'table';
+        el.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div><strong>${t.name}</strong></div>
+            <div class="muted small">Buy-in: ${t.minBuy}</div>
+          </div>
+          <div class="meta">Seats: ${t.seats} | Playing: ${t.players}</div>
+          <div style="margin-top:10px;display:flex;gap:8px">
+            <button class="btn" onclick="openTable(${t.id})">Join</button>
+            <button class="ghost" onclick="peek(${t.id})">Preview</button>
+          </div>`;
+        lobbyEl.appendChild(el);
+      });
+    }
+
+    function peek(id){
+      alert('Table preview — prototype only.');
+    }
+
+    function openModal(html){
+      document.getElementById('modalContent').innerHTML = html;
+      const bg = document.getElementById('modal');
+      bg.style.display = 'flex';
+    }
+    function closeModal(){ document.getElementById('modal').style.display = 'none'; }
+
+    function joinPrompt(minBuy){
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong>Join Table</strong>
+          <button class="ghost" onclick="closeModal()">Close</button>
+        </div>
+        <div style="margin-top:12px">
+          <div class="muted small">This is a prototype. Enter a buy-in amount (min ${minBuy}).</div>
+          <div style="margin-top:8px">
+            <input id="buyin" type="number" placeholder="${minBuy}" style="width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:#03121a;color:#fff" />
+          </div>
+          <div style="margin-top:10px;display:flex;gap:8px">
+            <button class="btn" onclick="confirmJoin()">Confirm</button>
+            <button class="ghost" onclick="closeModal()">Cancel</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function openTable(id){
+      const t = tables.find(x=>x.id===id);
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong>${t.name}</strong>
+          <button class="ghost" onclick="closeModal()">Close</button>
+        </div>
+
+        <div style="margin-top:10px" id="tableArea">
+          <div class="table-ui">
+            <div class="seat-row">
+              <div class="seat">Seat 1<br><small class="muted">Empty</small></div>
+              <div class="seat">Seat 2<br><small class="muted">Empty</small></div>
+              <div class="seat">Seat 3<br><small class="muted">Empty</small></div>
+            </div>
+            <div class="seat-row">
+              <div class="seat">Seat 4<br><small class="muted">Empty</small></div>
+              <div class="seat">Seat 5<br><small class="muted">Empty</small></div>
+              <div class="seat">Seat 6<br><small class="muted">Empty</small></div>
+            </div>
+
+            <div class="pot">Pot: <span id="potAmount">0</span></div>
+
+            <div class="actions">
+              <button class="ghost" onclick="doAction('see')">See</button>
+              <button class="ghost" onclick="doAction('blind')">Play Blind</button>
+              <button class="btn" onclick="doAction('show')">Show (simulate)</button>
+            </div>
+
+            <div class="note">NOTE: Server-side game logic & RNG must be authoritative in production. This is local UI simulation only.</div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+          <div class="muted small">Min buy-in: ${t.minBuy}</div>
+          <div>
+            <button class="btn" onclick="simulateHand()">Simulate Hand</button>
+            <button class="ghost" onclick="closeModal()">Leave</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function confirmJoin(){
+      const v = Number(document.getElementById('buyin').value || 0);
+      const min = 50; // quick prototype min — replace with actual table min
+      if(isNaN(v) || v < min) return alert('Enter valid buy-in at least ' + min);
+      if(v > balance) return alert('Insufficient balance. Use Deposit (sim).');
+      balance -= v; updateBalance();
+      alert('Joined table (prototype). ' + v + ' deducted from simulation balance.');
+      closeModal();
+    }
+
+    function doAction(act){
+      alert('Action: ' + act + ' (prototype UI only).');
+    }
+
+    function simulateHand(){
+      // small simulation showing random 3 cards for two players — purely client-side
+      const deck = makeDeck();
+      shuffle(deck);
+      const p1 = [draw(deck), draw(deck), draw(deck)];
+      const p2 = [draw(deck), draw(deck), draw(deck)];
+      const html = `
+        <div style="display:flex;gap:12px">
+          <div style="flex:1">
+            <strong>Player A</strong><div class="muted small">${p1.join(' ')}</div>
+          </div>
+          <div style="flex:1">
+            <strong>Player B</strong><div class="muted small">${p2.join(' ')}</div>
+          </div>
+        </div>
+        <div style="margin-top:8px" class="muted small">This is a client-side demo. Real server RNG/audit required for production.</div>
+      `;
+      document.getElementById('tableArea').innerHTML = html;
+    }
+
+    // deck helpers
+    function makeDeck(){
+      const suits = ['♠','♥','♦','♣']; const ranks = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+      const d=[]; for(const s of suits){ for(const r of ranks){ d.push(r + s); } } return d;
+    }
+    function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } }
+    function draw(a){ return a.pop(); }
+
+    // deposit simulation
+    document.getElementById('depositBtn').addEventListener('click', ()=>{
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong>Simulated Deposit</strong><button class="ghost" onclick="closeModal()">Close</button>
+        </div>
+        <div style="margin-top:12px">
+          <div class="muted small">Prototype deposit — in production this would redirect to a hosted payment page and trigger a webhook.</div>
+          <div style="margin-top:8px">
+            <input id="amount" type="number" placeholder="Amount to deposit" style="width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:#03121a;color:#fff" />
+          </div>
+          <div style="margin-top:10px;display:flex;gap:8px">
+            <button class="btn" onclick="doDeposit()">Deposit</button>
+            <button class="ghost" onclick="closeModal()">Cancel</button>
+          </div>
+        </div>
+      `);
+    });
+
+    function doDeposit(){
+      const amt = Number(document.getElementById('amount').value || 0);
+      if(!amt || amt <=0) return alert('Enter a positive amount');
+      balance += amt; updateBalance();
+      alert('Simulated deposit complete.');
+      closeModal();
+    }
+
+    // wallet modal
+    document.getElementById('openWallet').addEventListener('click', ()=>{
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong>Wallet</strong><button class="ghost" onclick="closeModal()">Close</button>
+        </div>
+        <div style="margin-top:12px">
+          <div class="muted small">Balance: <strong>${balance}</strong></div>
+          <div style="margin-top:8px;display:flex;gap:8px">
+            <button class="btn" onclick="alert('Withdraw flow (production): KYC check -> AML review -> payout via approved rails')">Withdraw (demo)</button>
+            <button class="ghost" onclick="document.getElementById('depositBtn').click()">Deposit</button>
+          </div>
+          <div style="margin-top:10px" class="muted small">KYC status: <span id="kycStatusText">${kycSubmitted ? 'Submitted' : 'Not submitted'}</span></div>
+          <div style="margin-top:10px">
+            <strong>KYC / Upload ID (prototype)</strong>
+            <div style="margin-top:6px" class="muted small">Upload an ID image — production must send images to an identity provider & never store original images longer than policy allows.</div>
+            <div style="margin-top:8px"><input type="file" id="idfile" /></div>
+            <div style="margin-top:8px"><button class="btn" onclick="submitKYC()">Submit KYC (sim)</button></div>
+          </div>
+        </div>
+      `);
+    });
+
+    function submitKYC(){
+      const f = document.getElementById('idfile').files;
+      if(!f || f.length===0) return alert('Choose a file (prototype).');
+      kycSubmitted = true;
+      document.getElementById('kycStatus').innerText = 'KYC: Submitted (sim)';
+      document.getElementById('kycStatusText').innerText = 'Submitted';
+      closeModal();
+      alert('KYC submitted (simulation). In production, this file is sent to provider (Sumsub/Onfido) for verification.');
+    }
+
+    document.getElementById('signinBtn').addEventListener('click', ()=>{
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong>Sign Up / Login (Prototype)</strong><button class="ghost" onclick="closeModal()">Close</button>
+        </div>
+        <div style="margin-top:12px">
+          <div style="display:flex;gap:8px">
+            <input id="email" placeholder="Email" style="flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:#03121a;color:#fff"/>
+            <input id="pw" placeholder="Password" type="password" style="width:160px;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:#03121a;color:#fff"/>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:8px">
+            <button class="btn" onclick="doSignup()">Create account</button>
+            <button class="ghost" onclick="closeModal()">Cancel</button>
+          </div>
+        </div>
+      `);
+    });
+
+    function doSignup(){
+      const email = document.getElementById('email').value;
+      if(!email) return alert('Enter email');
+      alert('Account created (prototype). In production, create user via API and require email verification + strong password policy.');
+      closeModal();
+    }
+
+    // balance update
+    function updateBalance(){ balanceDisplay.innerText = '₹' + Number(balance).toFixed(2); }
+
+    // initialize
+    renderLobby();
+    updateBalance();
+
+    // close modal when clicking outside
+    document.getElementById('modal').addEventListener('click', e=>{ if(e.target.id==='modal') closeModal(); });
+  </script>
+</body>
+</html>
